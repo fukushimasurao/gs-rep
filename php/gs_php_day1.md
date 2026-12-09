@@ -110,7 +110,7 @@ echo 'hello world';
 {% endhint %}
 
 {% hint style="danger" %}
-mamp を使っている場合や、設定によっては、localhost:8888/gs\_code/php01/hello01.php
+MAMP を使っている場合や、設定によっては、localhost:8888/gs\_code/php01/hello01.php
 {% endhint %}
 
 {% hint style="danger" %}
@@ -147,7 +147,7 @@ mamp を使っている場合や、設定によっては、localhost:8888/gs\_co
 
 ### ★ hello02.php
 
-php は HTML と合わせて記述することが可能です。
+PHP は HTML と合わせて記述することが可能です。
 
 ```php
 <!DOCTYPE html>
@@ -423,7 +423,7 @@ for ($i = 0; $i < 5; $i++) {
 PHPには、最初から用意されている関数（組み込み関数）がたくさんあります。 ここでは「こういう関数有るんだ〜」という確認程度の内容です。
 
 {% hint style="info" %}
-php にて組み込み関数を利用する時の基本的な形は、 `関数名()` の形になります。
+PHP にて組み込み関数を利用する時の基本的な形は、 `関数名()` の形になります。
 {% endhint %}
 
 {% hint style="success" %}
@@ -462,7 +462,7 @@ if ($rand === 1) {
 ```
 
 {% hint style="info" %}
-php のデフォルトのタイムゾーンはUTCになっています。\
+PHP のデフォルトのタイムゾーンはUTCになっています。\
 タイムゾーンの変更はこちらを参照してください。\
 https://nu0640042.gitbook.io/gs\_php/php/something#xamppnotaimuzn
 {% endhint %}
@@ -746,9 +746,9 @@ post.php のフォームに、以下を1つずつ入力して送信し、遷移�
 この対策のために、`htmlspecialchars()`を利用します。
 
 {% hint style="danger" %}
-GET や POST で受け取ったデータを出力する場合は**必ず**以下の処理を行ってください。
+GET や POST で受け取ったデータ、そしてファイルや DB から読み出したデータを画面に出力する場合は**必ず**以下の処理を行ってください。
 
-なお、**入力時には不要、出力時のみ必要**なので出力しない場合は、htmlspecialchars()を利用しなくても結構です。
+なお、**入力時には不要、出力時のみ必要**なので出力しない場合は、htmlspecialchars()を利用しなくても結構です。（コマ3で、ファイルに保存したデータを表示するときにも使います）
 {% endhint %}
 
 ```php
@@ -762,10 +762,10 @@ GET や POST で受け取ったデータを出力する場合は**必ず**以下
 
 よって、通常は**関数化**して利用します。
 
-### ★ `h()`関数を作る
+### ★ `h()`関数を作る（写経）
 
 {% hint style="warning" %}
-ここは**AIを使わずに、自分の手で書いてみましょう**。自分で書いたコードで攻撃を防ぐ体験をしてほしいからです。
+ここは**AIを使わずに、下のコードを自分の手で書き写してみましょう（写経）**。自分で書いたコードで攻撃を防ぐ体験をしてほしいからです。
 {% endhint %}
 
 `post_confirm.php`を以下のように変更してみてください。
@@ -803,11 +803,11 @@ $password = $_POST['password'];
 そして、改めてさっきの3つの攻撃を送信してみて、**スクリプトが実行されないこと**を確認してください。
 
 {% hint style="info" %}
-ipa の「安全なウェブサイトの作り方 - 1.5 クロスサイト・スクリプティング」に詳しい。
+IPA の「安全なウェブサイトの作り方 - 1.5 クロスサイト・スクリプティング」に詳しい。
 
 [https://www.ipa.go.jp/security/vuln/websecurity-HTML-1\_5.html](https://www.ipa.go.jp/security/vuln/websecurity-HTML-1_5.html)
 
-なお、セキュリティについて確認したい場合は、基本的に ipa のサイト（個人のブログ等ではなく）を確認することをお勧めします。
+なお、セキュリティについて確認したい場合は、基本的に IPA のサイト（個人のブログ等ではなく）を確認することをお勧めします。
 {% endhint %}
 
 {% hint style="warning" %}
@@ -865,12 +865,30 @@ txt ファイルに保存した内容をブラウザでも確認するため、`
 
 ```php
 <?php
+// XSS対策（コマ2で作った h() と同じもの）
+function h($str)
+{
+    return htmlspecialchars($str, ENT_QUOTES);
+}
+
 // ファイルを開いて内容を読み込む
 $data = file_get_contents('data/data.txt');
 
-// nl2br ... textファイルの改行をHTMLの<br>に変換する関数
-echo nl2br($data);
+// h() で無害化してから、nl2br でtextファイルの改行をHTMLの<br>に変換する
+echo nl2br(h($data));
 ```
+
+{% hint style="warning" %}
+ファイルに保存した内容も、もとは誰かがフォームに入力したデータです。画面に出すときは、コマ2と同じように `h()` を通します。
+
+`h()` は `post_confirm.php` の中で作ったので、`read.php` では同じ関数を書き直しています。
+{% endhint %}
+
+{% hint style="success" %}
+**試してみよう（任意）**
+
+`input.php` から `<script>alert('test');</script>` を送信してから `read.php` を開いてみましょう。`h()` を外すと、どうなるでしょうか？（試したら `h()` は元に戻しておきましょう）
+{% endhint %}
 
 記述後、ブラウザで`read.php`を開いて、保存したデータがブラウザで閲覧できることを確認してください。
 
@@ -962,12 +980,13 @@ echo '</pre>';
 * `write.php` (データ登録)
 * `read.php` (データ表示)
 
-1. データ登録：名前、Email、聞きたい問い（複数）
+1. データ登録：名前、出身地、Email、聞きたい問い（複数）
 2. データ表示：登録されているデータを**表（table）で表示**
 
 {% hint style="info" %}
 ヒント
 
+* `input.php` には「お名前」と「出身」の欄が用意してあります。Email と 聞きたい問い の欄は、自分で追加しましょう
 * data.txt を1行ずつの配列として読み込むには、`file('data/data.txt', FILE_IGNORE_NEW_LINES)` が使えます（`FILE_IGNORE_NEW_LINES` で、各行の末尾の改行が取り除かれます）
 * 1行を項目ごとに分けるには、今日やった `explode('/', ...)` が使えます
 * 表示するときは `h()` を忘れずに
@@ -1073,12 +1092,18 @@ a+ 読み込み/追加書込み用でオープンします。ファイルがな�
 
 ```php
 <?php
+// XSS対策（コマ2で作った h() と同じもの）
+function h($str)
+{
+    return htmlspecialchars($str, ENT_QUOTES);
+}
+
 // ファイルを開く。モードは'r' = 読み込みのみでオープン。
 $openFile = fopen('./data/data.txt', 'r');
 
 // ファイル内容を1行ずつ読み込んで出力
 while ($str = fgets($openFile)) {
-    echo nl2br($str);
+    echo nl2br(h($str));
 }
 
 fclose($openFile);
@@ -1089,7 +1114,7 @@ fclose($openFile);
 
 ```
 fgets($openFile)でファイルの上から１行ずつ取得して、$strに代入
-$strをechoする。その際に、text内の改行を<br>に変換させるnl2brを利用
+$strをechoする。その際に、h()で無害化したうえで、text内の改行を<br>に変換させるnl2brを利用
 もし読み込む行がなくなった場合、条件はFALSEになり、whileは終了する。
 ```
 {% endhint %}
