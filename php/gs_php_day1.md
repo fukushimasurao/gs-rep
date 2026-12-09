@@ -229,7 +229,13 @@ for (let city of ary) {
 
 見つけた違いをSlackに書き込みましょう。そのあと、以下の解説と見比べてください。
 
-### ★ variable.php（変数と文字列の結合）
+{% hint style="info" %}
+ここから「④ foreach」までは、**すべて `basics.php` の1つのファイルに書いていきます**。
+
+`basics.php` には ①〜④ の枠（`↓ここから` 〜 `↑ここまで`）があります。見出しの番号と同じ枠の中に書きましょう。枠のあいだは `<hr>` の線で区切ってあります。
+{% endhint %}
+
+### ★ ① 変数と文字列の結合（basics.php）
 
 ```php
 <?php
@@ -278,7 +284,7 @@ JS と PHP の違い（変数・出力）
 参考 : [https://www.php.net/manual/ja/language.types.string.php#language.types.string.parsing](https://www.php.net/manual/ja/language.types.string.php#language.types.string.parsing)
 {% endhint %}
 
-### ★ array.php（配列）
+### ★ ② 配列（basics.php）
 
 ```php
 <?php
@@ -302,6 +308,8 @@ echo $ary;
 `Array` と表示され、`Warning: Array to string conversion` という警告も出ます。`echo` では配列の中身は見られません。
 
 中身を見るには、`var_dump()` を使います。
+
+確認できたら、`echo $ary;` の行は消すか、行頭に `//` を付けてコメントアウトしましょう。（残しておくと、警告が画面に出続けます）
 
 </details>
 
@@ -333,11 +341,11 @@ echo '</pre>';
 ```
 {% endhint %}
 
-### ★ 連想配列
+### ★ ③ 連想配列（basics.php）
 
 JSのオブジェクトのように、「名前（キー）」と「値」をセットで持つ配列を**連想配列**といいます。
 
-`array.php` の下に追記してみましょう。
+`basics.php` の「③ 連想配列」の枠に書いてみましょう。
 
 ```php
 <?php
@@ -377,7 +385,7 @@ JS と PHP の違い（オブジェクトと連想配列）
 どちらも連想配列の形をしています。
 {% endhint %}
 
-### ★ foreach.php（配列を一つずつ取り出す）
+### ★ ④ foreach（配列を一つずつ取り出す）（basics.php）
 
 JSの `for...of` にあたるのが、PHPの `foreach` です。
 
