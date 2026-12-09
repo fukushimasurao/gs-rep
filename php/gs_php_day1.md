@@ -372,9 +372,6 @@ $ary[] = '福岡';
 var_dump($ary);
 echo $ary[0];
 
-$loveFoods = ['寿司', 'ラーメン二郎', 'ピザ'];
-echo $loveFoods[1];
-
 ?>
 ```
 
@@ -387,6 +384,54 @@ var_dump($ary);
 echo '</pre>';
 ```
 {% endhint %}
+
+#### ◇ 演習②（配列）：自分で書いてみよう
+
+{% hint style="warning" %}
+ここは**AIを使わずに、自分で書いてみましょう**。わからなくなったら、上のコードを見返して構いません。
+{% endhint %}
+
+`basics.php` の「② 配列」の枠の中に、次のことを書いてみましょう。
+
+1. `$loveFoods` という名前の配列を作り、**自分の好きな食べ物を3つ**入れる
+2. `echo` で、**一番好きなもの**だけを表示する
+3. `var_dump` で、配列の中身を**全部**表示して、確かめる
+4. 好きな食べ物を**1つ追加**して、もう一度 `var_dump` で確かめる
+
+{% hint style="info" %}
+ヒント：配列の番号（インデックス）は、**1ではなく0から**始まります。一番好きなものを先頭（0番目）に入れておくと、`$loveFoods[0]` で取り出せます。
+{% endhint %}
+
+<details>
+
+<summary>答えの例</summary>
+
+```php
+<?php
+
+// 1. 好きな食べ物を3つ入れた配列
+$loveFoods = ['寿司', 'ラーメン二郎', 'ピザ'];
+
+// 2. 一番好きなもの（0番目）を表示
+echo $loveFoods[0];
+
+// 3. 中身を全部確認
+echo '<pre>';
+var_dump($loveFoods);
+echo '</pre>';
+
+// 4. 1つ追加して、もう一度確認
+$loveFoods[] = 'カレー';
+echo '<pre>';
+var_dump($loveFoods);
+echo '</pre>';
+
+?>
+```
+
+`寿司` と表示され、そのあとの `var_dump` では、はじめは `array(3)`、追加したあとは `array(4)` になります。`( )` の数字は、配列の要素の数です。
+
+</details>
 
 ### ★ ③ 連想配列（basics.php）
 
@@ -431,6 +476,57 @@ JS と PHP の違い（オブジェクトと連想配列）
 
 どちらも連想配列の形をしています。
 {% endhint %}
+
+#### ◇ 演習③（連想配列）：自分で書いてみよう
+
+{% hint style="warning" %}
+ここも**AIを使わずに、自分で書いてみましょう**。
+{% endhint %}
+
+`basics.php` の「③ 連想配列」の枠の中に、次のことを書いてみましょう。
+
+1. `$myProfile` という名前の連想配列を作り、**自分のこと**を4つ入れる（キーは `name`・`age`・`from`・`hobby`）
+2. `echo` と `.`（結合）を使って、`私の名前は〇〇です。出身は〇〇です。` と表示する
+3. `var_dump` で、連想配列の中身を**全部**表示して、確かめる
+4. キーを**1つ追加**（例：`food`）して、その値を `echo` で表示する
+
+{% hint style="info" %}
+ヒント：値を取り出すときは `$myProfile['name']` のように書きます。追加するときは、`$myProfile['food'] = '寿司';` のように、**キーを指定して代入**します。
+{% endhint %}
+
+<details>
+
+<summary>答えの例</summary>
+
+```php
+<?php
+
+// 1. 自分のプロフィール
+$myProfile = [
+    'name' => 'ふくしま',
+    'age' => 20,
+    'from' => '東京',
+    'hobby' => '映画',
+];
+
+// 2. . で結合して表示
+echo '私の名前は' . $myProfile['name'] . 'です。出身は' . $myProfile['from'] . 'です。';
+
+// 3. 中身を全部確認
+echo '<pre>';
+var_dump($myProfile);
+echo '</pre>';
+
+// 4. キーを追加して、表示
+$myProfile['food'] = '寿司';
+echo $myProfile['food'];
+
+?>
+```
+
+`var_dump` の結果は、`["name"]=> string(12) "ふくしま"` のように、**キーと値がセットで**表示されます。配列（`[0]=>`）では番号だったところが、連想配列ではキーの名前になっています。
+
+</details>
 
 ### ★ ④ foreach（配列を一つずつ取り出す）（basics.php）
 
