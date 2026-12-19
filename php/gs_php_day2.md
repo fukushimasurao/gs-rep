@@ -209,8 +209,9 @@ $pdo = new PDO('mysql:dbname=gs_db_class;charset=utf8mb4;host=localhost', 'root'
 
 ![](<../.gitbook/assets/スクリーンショット 2022-01-16 11.37.20.png>)
 
-{% hint style="info" %}
-**varcharとtextの違い**
+<details>
+
+<summary>varcharとtextの違い</summary>
 
 | | varchar | text |
 |---|---|---|
@@ -226,7 +227,8 @@ $pdo = new PDO('mysql:dbname=gs_db_class;charset=utf8mb4;host=localhost', 'root'
 * 迷ったら → 1行の入力欄なら `varchar(255)`、複数行の入力欄なら `text`
 
 今回のテーブルも `name: varchar(64)`、`content: text` とこの考え方で使い分けています。
-{% endhint %}
+
+</details>
 
 {% hint style="info" %}
 【プライマリキー】 データを一意に識別するために使われるカラム。 例えば、データの中から、名前が「田中」を抽出した場合他の人と被る可能性がある。 連番 ID であれば、他のデータと被らない。 ※データは必ず入力しなければならない。(NULL)にはならない。
