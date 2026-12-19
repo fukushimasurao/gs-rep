@@ -14,13 +14,13 @@
 
 {% embed url="https://gitlab.com/gs_hayato/gs-php-01/-/blob/master/php02.zip" %}
 
-リンク先の`php02_haifu.zip`からダウンロードしてください。
+リンク先の`php02.zip`からダウンロードしてください。
 
 ## 前回のおさらい
 
 * 今までの学習はクライアントサイドの学習
   * HTML : どのような文字などを出すかを指示する
-  * CSS : どのなレイアウトにするかを指示する
+  * CSS : どのようなレイアウトにするかを指示する
   * JS : どのような動きをするかを指示する
 * サーバーサイド
   * クライアントから情報を受け取り、その内容をもとに処理をする。
@@ -222,7 +222,7 @@ MySQLデータベースサーバーには、以下の方法でアクセスでき
 基本的な書き方は `INSERT INTO テーブル名(カラム1,カラム2,カラム3・・・) VALUES (値1,値2,値3・・・);`
 
 * 基本的に大文字(小文字でも動作しますが慣習的に。)
-* 基本的に行の最後は`;`をつけてあげてください。(なくても動いてくれうこと多々あり。)
+* 基本的に行の最後は`;`をつけてあげてください。(なくても動いてくれること多々あり。)
 
 {% hint style="success" %}
 **【AI活用】INSERT文をAIで生成してみよう**
@@ -286,7 +286,7 @@ SELECT * FROM テーブル名 WHERE id >= 3;
 
 --AND,ORで検索条件を複数指定
 SELECT * FROM テーブル名 WHERE id = 1 OR id = 2;
-SELECT * FROM テーブル名 WHERE id = 1 AND id = 2;
+SELECT * FROM テーブル名 WHERE id = 1 AND id = 2; --両方を同時に満たすデータはないので0件になる
 
 --曖昧検索
 SELECT * FROM テーブル名 WHERE date LIKE '2021-06%';
@@ -657,44 +657,32 @@ $pdo->query($sql);
 `bindValue`の3行と`$stmt->execute()`、`$status`を使った処理は削除してください。
 {% endhint %}
 
-#### Step2. 攻撃してみる
+#### Step2. `'` を入れて送信してみる
 
 フォームのお名前欄に以下を入力して送信してみよう。
 
 ```
-test'); DROP TABLE gs_an_table; --
+O'Reilly
 ```
 
 #### Step3. 何が起きた？
 
-エラー画面が出たはずです。これが**攻撃成功**の状態です。
+エラー画面が出たはずです（`You have an error in your SQL syntax` = SQLの文法がおかしい）。
 
 PHPが組み立てたSQLはこうなっています。
 
 ```sql
-INSERT INTO gs_an_table (id, name, email, content, date) VALUES (NULL, 'test'); DROP TABLE gs_an_table; --', ...)
+INSERT INTO gs_an_table (id, name, email, content, date) VALUES (NULL, 'O'Reilly', 'test@test.jp', '内容', NOW())
 ```
 
-SQLを分解するとこうなっています。
+`'O'` の時点で文字列が閉じてしまい、その後ろの `Reilly'` はSQLとして意味不明な文字になりました。
 
-```sql
-INSERT INTO ... VALUES (NULL, 'test')   -- 1文目：カラム数不一致でエラー
-; DROP TABLE gs_an_table                -- 2文目：PDOでは実行されない
-; --', 'email', 'content', NOW())       -- --以降はコメントアウト（これは機能している）
-```
+つまり、**入力した文字によって、SQLの構造そのものが壊されてしまった**ということです。
 
-`--` によるコメントアウトは実際に機能しており、元のSQLの末尾部分を無効化しています。最初のINSERT文がカラム数不一致でエラーになり、アプリがクラッシュしました。
+{% hint style="danger" %}
+入力値をそのままSQLに埋め込むと、ユーザーが入力した文字でSQLの構造を変えられてしまいます。
 
-{% hint style="info" %}
-**テーブルは消えていないはずです。**
-
-PDOは1回の`query()`で複数のSQL文を実行できない仕様のため、`DROP TABLE`の部分は実行されません。ただし：
-
-- `--` コメントアウトは機能した（SQLの構造を書き換えられた）
-- アプリがクラッシュした（サービス停止）
-- エラーの詳細が画面に表示された（情報漏洩）
-
-「テーブルは消えなかったけど、SQLの構造は壊されており、攻撃は成功している」ということを覚えておいてください。
+今回は `'` を1つ入れただけでエラーになりましたが、悪意のある人が入力を工夫すると、データを盗み見たり、消したりするSQLに書き換えられてしまいます。これを**SQLインジェクション**と言います。
 {% endhint %}
 
 #### Step4. insert.phpを元に戻す
