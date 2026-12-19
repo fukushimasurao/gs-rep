@@ -354,7 +354,11 @@ SELECT * FROM テーブル名 LIMIT 3,5; --4番目のデータから最大5件�
 
 DB というものと、DB を操作するための`SQL`を学びました。 次に PHP 内で、`SQL`を書いて`MySQL`を操作していきます。
 
-<figure><img src="../.gitbook/assets/チャート002.png" alt=""><figcaption></figcaption></figure>
+```mermaid
+flowchart LR
+    php["🌐 PHP（Apache）<br>insert.php / select.php"] -- "📤 SQL文を送る<br>INSERT・SELECT" --> db[("🗄️ DATABASE<br>MySQL")]
+    db -- "📥 結果が返ってくる<br>取得データ・成功/失敗" --> php
+```
 
 ### PDOとは
 
