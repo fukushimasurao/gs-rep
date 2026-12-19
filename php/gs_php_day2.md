@@ -88,7 +88,7 @@ AI に質問する前に、毎回以下をチャットに貼り付けてくだ�
 PHPの授業でデータベースを学び始めました。初学者向けにわかりやすく教えてください。
 
 【質問】
-DBとテーブルの違いを教えてください。スプレッドシート（Excelなど）に例えて説明してください。
+DBとテーブルの違いを教えてください。スプレッドシート（Excelなど）に例えて簡潔に説明してください。
 ```
 {% endhint %}
 
@@ -138,7 +138,13 @@ MySQLデータベースサーバーには、以下の方法でアクセスでき
 
 ## 📊 データベースアクセス方法
 
-<figure><img src="../.gitbook/assets/チャート001.png" alt=""><figcaption></figcaption></figure>
+```mermaid
+flowchart LR
+    user["👤 USER"] -- 上級者向け --> cli["⌨️ CLI<br>コマンドライン"]
+    user -- 初心者向け --> pma["🖱️ phpMyAdmin<br>GUI操作"]
+    cli --> db[("🗄️ DATABASE<br>MySQL")]
+    pma --> db
+```
 
 ## DB 作成
 
