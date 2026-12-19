@@ -45,11 +45,12 @@ AI に質問する前に、毎回以下をチャットに貼り付けてくだ�
 【このAIセッションのコンテキスト】
 - PHPの授業でXAMPPを使っています
 - フレームワークは使わず、素のPHPで書きます
-- DBはMySQLで、接続にはPDOを使います
-- DB名: gs_db_class、テーブル: gs_an_table
-- カラム: id(PK,AI), name(varchar64), email(varchar128), content(text), date(datetime)
+- DBはMySQLで、接続にはPDOを使います（mysql_*やmysqliは使わないでください）
+- 接続情報: host=localhost、DB名=gs_db_class、charset=utf8mb4、ユーザー=root、パスワード=空文字（XAMPPの初期設定）
+- テーブル: gs_an_table
+- カラム: id(PK, AutoIncrement), name(varchar64), email(varchar128), content(text), date(datetime)
+- SQLは必ずプレースホルダ＋bindValueで書いてください
 - コードはシンプルに。初学者向けで、変数名もわかりやすく
-- mysql_*関数やmysqliは使わず、必ずPDO＋プレースホルダで書いてください
 ```
 
 ---
@@ -413,12 +414,15 @@ DBに関わる処理は毎回この4ブロックで書きます。この構造�
 - PHPの授業でXAMPPを使っています
 - フレームワークは使わず、素のPHPで書きます
 - DBはMySQLで、接続にはPDOを使います（mysql_*やmysqliは使わないでください）
-- DB名: gs_db_class、テーブル: gs_an_table
+- 接続情報: host=localhost、DB名=gs_db_class、charset=utf8mb4、ユーザー=root、パスワード=空文字（XAMPPの初期設定）
+- テーブル: gs_an_table
 - カラム: id(PK, AutoIncrement), name(varchar64), email(varchar128), content(text), date(datetime)
+- SQLは必ずプレースホルダ＋bindValueで書いてください
 - コードはシンプルに。初学者向けで、変数名もわかりやすく
 
 【依頼】
 以下のスケルトンの /* */ 部分を埋めてください。構造とコメントは変えないでください。
+INSERT文では、idはNULL、dateはNOW()にしてください。
 
 <?php
 // POSTデータ取得
@@ -542,8 +546,10 @@ $stmt->bindValue(':content', $content, PDO::PARAM_STR);
 - PHPの授業でXAMPPを使っています
 - フレームワークは使わず、素のPHPで書きます
 - DBはMySQLで、接続にはPDOを使います（mysql_*やmysqliは使わないでください）
-- DB名: gs_db_class、テーブル: gs_an_table
+- 接続情報: host=localhost、DB名=gs_db_class、charset=utf8mb4、ユーザー=root、パスワード=空文字（XAMPPの初期設定）
+- テーブル: gs_an_table
 - カラム: id(PK, AutoIncrement), name(varchar64), email(varchar128), content(text), date(datetime)
+- SQLは必ずプレースホルダ＋bindValueで書いてください
 - コードはシンプルに。初学者向けで、変数名もわかりやすく
 
 【依頼】
