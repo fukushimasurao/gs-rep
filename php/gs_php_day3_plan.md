@@ -220,7 +220,7 @@ PHPでUPDATE/DELETE文のWHERE句を書き忘れて全件更新・全件削除�
            $db_id   = 'root';
            $db_pw   = '';
            $db_host = 'localhost';
-           $pdo = new PDO('mysql:dbname=' . $db_name . ';charset=utf8;host=' . $db_host, $db_id, $db_pw);
+           $pdo = new PDO('mysql:dbname=' . $db_name . ';charset=utf8mb4;host=' . $db_host, $db_id, $db_pw);
            $pdo->exec('SET SQL_SAFE_UPDATES = 1'); // ←追加。WHEREなしのUPDATE/DELETEを拒否させる
            return $pdo;
        } catch (PDOException $e) {
