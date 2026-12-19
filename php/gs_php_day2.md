@@ -543,6 +543,12 @@ $stmt = $pdo->prepare('INSERT INTO gs_an_table(id, name, email, content, date)
 `if (!$status)` と書くこともできますが、この授業では意味がはっきりする `=== false` で統一します。
 {% endhint %}
 
+{% hint style="warning" %}
+**PHP 8以降の注意**
+
+PHP 8以降は、`execute()` が失敗すると `false` を返す前に例外（`PDOException`）が発生し、その場で処理が止まります（`Fatal error: Uncaught PDOException ...` と表示されます）。そのため、この授業のコードでは `if ($status === false)` の中に入ることは基本的にありません。この `if` は保険として書いていると考えてください。
+{% endhint %}
+
 ***
 
 ### データの取得と表示(SELECT)
