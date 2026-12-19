@@ -526,6 +526,15 @@ $stmt = $pdo->prepare('INSERT INTO gs_an_table(id, name, email, content, date)
 
 `$stmt->execute()` で、準備したSQL文（`bindValue`で値を入れたもの）をDBに送って実行します。実行結果（成功・失敗）が `$status` に入ります。
 
+{% hint style="info" %}
+**「成功・失敗」の意味**
+
+* **成功（`true`）**：DBがエラーなく処理を終えた。対象の行がない `UPDATE` / `DELETE` でも `true` になります
+* **失敗（`false`）**：NOT NULL・UNIQUE などの制約違反、SQLの書き間違い、DB接続切れなど
+
+実際に何件処理されたかは `$stmt->rowCount()` で確認できます。
+{% endhint %}
+
 #### 4. 実行後の処理
 
 `$status` が `false`（失敗）なら、エラー内容を表示して処理を止めます。成功したら `header('Location: index.php')` で登録画面に戻ります。
