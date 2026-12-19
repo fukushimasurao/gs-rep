@@ -304,7 +304,7 @@ try {
     $db_id   = 'root';      //アカウント名
     $db_pw   = '';      //パスワード：MAMPは'root'
     $db_host = 'localhost'; //DBホスト
-    $pdo = new PDO('mysql:dbname=' . $db_name . ';charset=utf8;host=' . $db_host, $db_id, $db_pw);
+    $pdo = new PDO('mysql:dbname=' . $db_name . ';charset=utf8mb4;host=' . $db_host, $db_id, $db_pw);
 } catch (PDOException $e) {
     exit('DB Connection Error:' . $e->getMessage());
 }
@@ -439,7 +439,7 @@ try {
     $db_id   = 'root';      //アカウント名
     $db_pw   = '';      //パスワード：XAMPPはパスワード無しに修正してください。
     $db_host = 'localhost'; //DBホスト
-    $pdo = new PDO('mysql:dbname=' . $db_name . ';charset=utf8;host=' . $db_host, $db_id, $db_pw);
+    $pdo = new PDO('mysql:dbname=' . $db_name . ';charset=utf8mb4;host=' . $db_host, $db_id, $db_pw);
 } catch (PDOException $e) {
     exit('DB Connection Error:' . $e->getMessage());
 }
@@ -543,7 +543,7 @@ try {
     $db_id   = 'root'; //アカウント名
     $db_pw   = ''; //パスワード：MAMPは'root'
     $db_host = 'localhost'; //DBホスト
-    $pdo = new PDO('mysql:dbname=' . $db_name . ';charset=utf8;host=' . $db_host, $db_id, $db_pw);
+    $pdo = new PDO('mysql:dbname=' . $db_name . ';charset=utf8mb4;host=' . $db_host, $db_id, $db_pw);
 } catch (PDOException $e) {
     exit('DB Connection Error:' . $e->getMessage());
 }
@@ -735,7 +735,7 @@ try {
     $db_id   = 'root';
     $db_pw   = '';
     $db_host = 'localhost';
-    $pdo = new PDO('mysql:dbname=' . $db_name . ';charset=utf8;host=' . $db_host, $db_id, $db_pw);
+    $pdo = new PDO('mysql:dbname=' . $db_name . ';charset=utf8mb4;host=' . $db_host, $db_id, $db_pw);
 } catch (PDOException $e) {
     exit('DB Connection Error:' . $e->getMessage());
 }
@@ -774,7 +774,7 @@ try {
     $db_id   = 'root';
     $db_pw   = '';
     $db_host = 'localhost';
-    $pdo = new PDO('mysql:dbname=' . $db_name . ';charset=utf8;host=' . $db_host, $db_id, $db_pw);
+    $pdo = new PDO('mysql:dbname=' . $db_name . ';charset=utf8mb4;host=' . $db_host, $db_id, $db_pw);
 } catch (PDOException $e) {
     exit('DB Connection Error:' . $e->getMessage());
 }
@@ -814,7 +814,7 @@ try {
     $db_id   = 'root';
     $db_pw   = '';
     $db_host = 'localhost';
-    $pdo = new PDO('mysql:dbname=' . $db_name . ';charset=utf8;host=' . $db_host, $db_id, $db_pw);
+    $pdo = new PDO('mysql:dbname=' . $db_name . ';charset=utf8mb4;host=' . $db_host, $db_id, $db_pw);
 } catch (PDOException $e) {
     exit('DB Connection Error:' . $e->getMessage());
 }
@@ -854,7 +854,7 @@ try {
     $db_id   = 'root';
     $db_pw   = '';
     $db_host = 'localhost';
-    $pdo = new PDO('mysql:dbname=' . $db_name . ';charset=utf8;host=' . $db_host, $db_id, $db_pw);
+    $pdo = new PDO('mysql:dbname=' . $db_name . ';charset=utf8mb4;host=' . $db_host, $db_id, $db_pw);
 } catch (PDOException $e) {
     exit('DB Connection Error:' . $e->getMessage());
 }
@@ -896,7 +896,7 @@ function db_conn()
         $db_id   = 'root';
         $db_pw   = ''; // MAMPは'root'
         $db_host = 'localhost';
-        $pdo = new PDO('mysql:dbname=' . $db_name . ';charset=utf8;host=' . $db_host, $db_id, $db_pw);
+        $pdo = new PDO('mysql:dbname=' . $db_name . ';charset=utf8mb4;host=' . $db_host, $db_id, $db_pw);
         // return $pdo;を忘れないように。 
         return $pdo;
     } catch (PDOException $e) {

@@ -93,7 +93,7 @@ try {
     // 1, new Class名とすることで、Classを用意します。
     // () の中に書くことで、Class内の変数を宣言しています
     // これで$pdoの中に、Classが格納されました。
-    $pdo = new PDO('mysql:dbname=gs_db; charset=utf8; host=localhost', 'root', 'root');
+    $pdo = new PDO('mysql:dbname=gs_db; charset=utf8mb4; host=localhost', 'root', 'root');
 } catch (PDOException $e) {
     exit('DBConnectError:' . $e->getMessage());
 }

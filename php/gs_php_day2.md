@@ -158,6 +158,34 @@ flowchart LR
 
 <figure><img src="../.gitbook/assets/DB作成.png" alt=""><figcaption></figcaption></figure>
 
+<details>
+
+<summary>utf8mb4_general_ci ってなに？</summary>
+
+**照合順序**とは、文字を「比べる・並べ替える」ときのルールのことです。`WHERE`で検索するときや、`ORDER BY`で並べ替えるときに使われます。
+
+`utf8mb4_general_ci` は3つに分けて読めます。
+
+| 部分 | 意味 |
+|---|---|
+| `utf8mb4` | 文字コード。日本語も絵文字も保存できる |
+| `general` | 比べ方のルールの種類（シンプルで速い） |
+| `ci` | Case Insensitive = 大文字と小文字を区別しない |
+
+たとえば `WHERE email = 'TEST@test.jp'` で検索すると、`test@test.jp` のデータもヒットします。
+
+**PHPから接続するときも `utf8mb4` を指定する**
+
+この後PHPからDBに接続するときは、`charset=utf8mb4` と書きます。
+
+```php
+$pdo = new PDO('mysql:dbname=gs_db_class;charset=utf8mb4;host=localhost', 'root', '');
+```
+
+`charset=utf8` と書くと、古い形式（`utf8mb3`）で接続されます。`utf8mb3` は絵文字を扱えないので、DBが `utf8mb4` でも、絵文字を登録しようとするとエラーになります。
+
+</details>
+
 ### 新規テーブル作成
 
 1. テーブル名：**`gs_an_table`**
@@ -425,7 +453,7 @@ $content = $_POST['content'];
 // 1. DB接続
 try {
     //Password注意。MAMP='root'　XAMPP=''
-    $pdo = new PDO('mysql:dbname=gs_db_class; charset=utf8; host=localhost', 'root', '');
+    $pdo = new PDO('mysql:dbname=gs_db_class; charset=utf8mb4; host=localhost', 'root', '');
 } catch (PDOException $e) {
     // 開発環境：学習用に詳細なエラー情報を表示
     // 本番環境：詳細情報は非表示にしてログに記録するようにしてください。
@@ -524,7 +552,7 @@ htmlspecialchars や h() 関数は使わないでください（この後別途�
 // 1. DB接続
 try {
     //Password....最後の引数の部分。MAMP='root',XAMPP=''
-    $pdo = new PDO('mysql:dbname=gs_db_class;charset=utf8;host=localhost', 'root', '');
+    $pdo = new PDO('mysql:dbname=gs_db_class;charset=utf8mb4;host=localhost', 'root', '');
 } catch (PDOException $e) {
     exit('DBConnectError' . $e->getMessage());
 }
