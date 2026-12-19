@@ -50,6 +50,7 @@ AI に質問する前に、毎回以下をチャットに貼り付けてくだ�
 - テーブル: gs_an_table
 - カラム: id(PK, AutoIncrement), name(varchar64), email(varchar128), content(text), date(datetime)
 - SQLは必ずプレースホルダ＋bindValueで書いてください
+- SQLの実行（execute）は try-catch で囲み、失敗したら PDOException のメッセージを表示して止めてください
 - コードはシンプルに。初学者向けで、変数名もわかりやすく
 ```
 
@@ -379,7 +380,7 @@ DBに関わる処理は毎回この4ブロックで書きます。この構造�
 | 1. DB接続 | MySQLにつなぐ |
 | 2. SQL作成 | 何をするかSQLで書く |
 | 3. 実行 | SQLを実行する |
-| 4. 実行後の処理 | 成功・失敗に応じた処理 |
+| 4. 実行後の処理 | 成功したときの処理（失敗は3の catch で止める） |
 
 ### 受け取り/登録処理を作成(INSERT)
 
@@ -398,6 +399,7 @@ DBに関わる処理は毎回この4ブロックで書きます。この構造�
 - テーブル: gs_an_table
 - カラム: id(PK, AutoIncrement), name(varchar64), email(varchar128), content(text), date(datetime)
 - SQLは必ずプレースホルダ＋bindValueで書いてください
+- SQLの実行（execute）は try-catch で囲み、失敗したら PDOException のメッセージを表示して止めてください
 - コードはシンプルに。初学者向けで、変数名もわかりやすく
 
 【依頼】
@@ -421,15 +423,14 @@ $stmt = $pdo->prepare('/* INSERT文 */');
 /* bindValueを3行 */
 
 // 3. 実行
-$status = $stmt->execute();
+try {
+    $stmt->execute();
+} catch (PDOException $e) {
+    exit('SQLError:' . $e->getMessage());
+}
 
 // 4. 実行後の処理
-if ($status === false) {
-    $error = $stmt->errorInfo();
-    exit('ErrorMessage:' . print_r($error, true));
-} else {
-    header('Location: index.php');
-}
+header('Location: index.php');
 ```
 {% endhint %}
 
@@ -463,15 +464,14 @@ $stmt->bindValue(':email', $email, PDO::PARAM_STR);
 $stmt->bindValue(':content', $content, PDO::PARAM_STR);
 
 // 3. 実行
-$status = $stmt->execute();
+try {
+    $stmt->execute();
+} catch (PDOException $e) {
+    exit('SQLError:' . $e->getMessage());
+}
 
 // 4. 実行後の処理
-if ($status === false) {
-    $error = $stmt->errorInfo();
-    exit('ErrorMessage:' . print_r($error, true));
-} else {
-    header('Location: index.php');
-}
+header('Location: index.php');
 ```
 
 ### insert.phpを4ブロックで読み解く
@@ -524,30 +524,25 @@ $stmt = $pdo->prepare('INSERT INTO gs_an_table(id, name, email, content, date)
 
 #### 3. 実行
 
-`$stmt->execute()` で、準備したSQL文（`bindValue`で値を入れたもの）をDBに送って実行します。実行結果（成功・失敗）が `$status` に入ります。
+`$stmt->execute()` で、準備したSQL文（`bindValue`で値を入れたもの）をDBに送って実行します。
+
+失敗した場合（NOT NULL・UNIQUE などの制約違反、SQLの書き間違い、DB接続切れなど）は例外（`PDOException`）が発生します。DB接続と同じく `try-catch` で受け止めて、エラー内容を表示して処理を止めます。
 
 {% hint style="info" %}
-**「成功・失敗」の意味**
+**エラーにならない＝処理された、とは限らない**
 
-* **成功（`true`）**：DBがエラーなく処理を終えた。対象の行がない `UPDATE` / `DELETE` でも `true` になります
-* **失敗（`false`）**：NOT NULL・UNIQUE などの制約違反、SQLの書き間違い、DB接続切れなど
+対象の行がない `UPDATE` / `DELETE` は「エラーではない」ので例外になりません。実際に何件処理されたかは `$stmt->rowCount()` で確認できます。
+{% endhint %}
 
-実際に何件処理されたかは `$stmt->rowCount()` で確認できます。
+{% hint style="info" %}
+**`$status === false` という書き方について**
+
+古い資料やAIの回答では `$status = $stmt->execute();` → `if ($status === false)` という書き方をよく見かけます。これはPDOのエラーモードが「失敗したら `false` を返す」設定だった頃（PHP 7以前の初期設定）の書き方です。PHP 8以降は初期設定が「失敗したら例外を投げる」に変わったので、`false` が返る前に例外が発生します。そのため、この授業では `try-catch` で書きます。
 {% endhint %}
 
 #### 4. 実行後の処理
 
-`$status` が `false`（失敗）なら、エラー内容を表示して処理を止めます。成功したら `header('Location: index.php')` で登録画面に戻ります。
-
-{% hint style="info" %}
-`if (!$status)` と書くこともできますが、この授業では意味がはっきりする `=== false` で統一します。
-{% endhint %}
-
-{% hint style="warning" %}
-**PHP 8以降の注意**
-
-PHP 8以降は、`execute()` が失敗すると `false` を返す前に例外（`PDOException`）が発生し、その場で処理が止まります（`Fatal error: Uncaught PDOException ...` と表示されます）。そのため、この授業のコードでは `if ($status === false)` の中に入ることは基本的にありません。この `if` は保険として書いていると考えてください。
-{% endhint %}
+ここまで来たら実行は成功しているので、`header('Location: index.php')` で登録画面に戻ります。
 
 ***
 
@@ -566,6 +561,7 @@ PHP 8以降は、`execute()` が失敗すると `false` を返す前に例外（
 - テーブル: gs_an_table
 - カラム: id(PK, AutoIncrement), name(varchar64), email(varchar128), content(text), date(datetime)
 - SQLは必ずプレースホルダ＋bindValueで書いてください
+- SQLの実行（execute）は try-catch で囲み、失敗したら PDOException のメッセージを表示して止めてください
 - コードはシンプルに。初学者向けで、変数名もわかりやすく
 
 【依頼】
@@ -596,20 +592,19 @@ try {
 $stmt = $pdo->prepare('SELECT * FROM gs_an_table');
 
 // 3. 実行
-$status = $stmt->execute();
+try {
+    $stmt->execute();
+} catch (PDOException $e) {
+    exit('SQLError:' . $e->getMessage());
+}
 
 // 4. 実行後の処理
 $view = '';
-if ($status === false) {
-    $error = $stmt->errorInfo();
-    exit('ErrorQuery:' . print_r($error, true));
-} else {
-    // FETCH_ASSOC = http://php.net/manual/ja/pdostatement.fetch.php
-    while ($result = $stmt->fetch(PDO::FETCH_ASSOC)) {
-        $view .= '<p>';
-        $view .= $result['date'] . ':' . $result['name'] . ' ' . $result['content'] . ' ' . $result['email'];
-        $view .= '</p>';
-    }
+// FETCH_ASSOC = http://php.net/manual/ja/pdostatement.fetch.php
+while ($result = $stmt->fetch(PDO::FETCH_ASSOC)) {
+    $view .= '<p>';
+    $view .= $result['date'] . ':' . $result['name'] . ' ' . $result['content'] . ' ' . $result['email'];
+    $view .= '</p>';
 }
 ?>
 ```
@@ -763,7 +758,7 @@ $pdo->query($sql);
 ```
 
 {% hint style="warning" %}
-`bindValue`の3行と`$stmt->execute()`、`$status`を使った処理は削除してください。
+`bindValue`の3行と、「3. 実行」の`try-catch`は削除してください。
 {% endhint %}
 
 #### Step2. `'` を入れて送信してみる

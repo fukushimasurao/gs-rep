@@ -53,9 +53,9 @@ function getDbConnection(): PDO
 
 ### 4. PDOのエラーモード設定が未指定
 
-現状、`PDOException` をキャッチしているが、SQL実行時のエラー（prepare・execute失敗）は `errorInfo()` で手動確認している。  
+（当初）`PDOException` は接続時のみキャッチし、SQL実行時のエラー（prepare・execute失敗）は `errorInfo()` で手動確認していた。  
 PDO属性に `ERRMODE_EXCEPTION` を設定すると、SQL失敗時も例外として統一的に扱える。  
-※ PHP 8以降はこれがデフォルトのため、設定しなくても `execute()` 失敗時は例外になる（`errorInfo()` の分岐には入らない）。明示しておくと意図が伝わりやすい。
+※ PHP 8以降はこれがデフォルトのため、設定しなくても `execute()` 失敗時は例外になる。→ Day2 の教材は `execute()` を `try-catch` で囲む形に変更済み。
 
 ```php
 $pdo = new PDO('mysql:dbname=gs_db_class;charset=utf8mb4;host=localhost', 'root', '');
