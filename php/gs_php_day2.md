@@ -361,26 +361,6 @@ flowchart LR
     db -- "📥 結果が返ってくる<br>取得データ・成功/失敗" --> php
 ```
 
-### PDOとは
-
-PDO（PHP Data Objects）は、PHPでデータベースを操作するための仕組みです。
-
-**PDOの利点：**
-
-* 複数のデータベース（MySQL、PostgreSQL等）を同じ方法で操作できる
-* セキュリティが高い（プレースホルダが使える）
-* エラーハンドリングがしやすい
-
-### prepare文とは
-
-prepare = 事前にSQL文を準備することで、以下の利点があります：
-
-セキュリティ向上（SQLインジェクション対策） 同じSQL文を何度も実行する場合のパフォーマンス向上
-
-```php
-$stmt = $pdo->prepare('SELECT * FROM gs_an_table');
-```
-
 ### form を作成
 
 `index.php`の form を修正する。
@@ -406,7 +386,7 @@ DBに関わる処理は毎回この4ブロックで書きます。この構造�
 {% hint style="success" %}
 **【AI活用】スケルトンをAIに渡して穴埋めしてもらおう**
 
-以下のスケルトン（骨組み）をAIに渡して、`/* */`の部分を埋めてもらいましょう。
+以下のスケルトン（骨組み）をAIに渡して、`/* */`の部分を埋めてもらいましょう。スケルトンは配布ファイルの`insert.php`と同じ中身なので、`insert.php`の中身をそのまま貼ってもOKです。
 
 【サンプルプロンプト】
 ```
@@ -494,21 +474,47 @@ if ($status === false) {
 }
 ```
 
+### insert.phpを4ブロックで読み解く
+
+完成形のコードを、4ブロックに沿って見ていきます。
+
+#### 1. DB接続
+
+**PDOとは**
+
+PDO（PHP Data Objects）は、PHPでデータベースを操作するための仕組みです。`new PDO(...)` で、MySQLに接続します。
+
+**PDOの利点：**
+
+* 複数のデータベース（MySQL、PostgreSQL等）を同じ方法で操作できる
+* セキュリティが高い（プレースホルダが使える）
+* エラーハンドリングがしやすい
+
+{% hint style="info" %}
+**try-catch**
+
+まず try の中身を処理します。
+
+もしエラー(例外)が起きたら、`catch`の中身が実行されます。ここでは、DBに接続できなかったときにエラーメッセージを表示して処理を止めています。
+{% endhint %}
+
 {% hint style="warning" %}
 本番環境での注意点 開発・学習段階では詳細なエラー情報を表示していますが、本番環境では $e->getMessage() を直接表示せず、 ログファイルに記録して、ユーザーには一般的なエラーメッセージを表示するようにしてください。
 {% endhint %}
 
-{% hint style="info" %}
-`if ($status === false)`の部分は、 `if (!$status)`と書くことも可能。
-{% endhint %}
+#### 2. SQL作成
 
-{% hint style="info" %}
-try-catch
+**prepare文とは**
 
-まず try の中身を処理.
+prepare = 事前にSQL文を準備することです。値が入る場所を `:name` などの「プレースホルダ」にしておき、後から `bindValue` で値を入れます。
 
-もしエラー(例外処理)をキャッチしたら、`catch`の中身が実行される。
-{% endhint %}
+* セキュリティ向上（SQLインジェクション対策）
+* 同じSQL文を何度も実行する場合のパフォーマンス向上
+
+```php
+$stmt = $pdo->prepare('INSERT INTO gs_an_table(id, name, email, content, date)
+                        VALUES(NULL, :name, :email, :content, now())');
+```
 
 {% hint style="info" %}
 **bindValueとプレースホルダについて**
@@ -516,21 +522,16 @@ try-catch
 `:name` `:email` `:content` のことをプレースホルダと呼びます。SQLインジェクション攻撃を防ぐための重要な仕組みです。詳しくはコマ3で体感します。
 {% endhint %}
 
-{% hint style="success" %}
-**【自分で書こう】**
+#### 3. 実行
 
-insert.phpをコピペして動作確認したら、以下の2箇所を削除して自分で書いてみよう。
+`$stmt->execute()` で、準備したSQL文（`bindValue`で値を入れたもの）をDBに送って実行します。実行結果（成功・失敗）が `$status` に入ります。
 
-1. `prepare()`の中のSQL文（phpMyAdminで書いたINSERT文を思い出して）
-2. `bindValue`の3行（Day3以降も毎回出てくるパターン）
+#### 4. 実行後の処理
 
-```php
-// 2. SQL作成
-$stmt = $pdo->prepare('← ここを自分で書く');
-$stmt->bindValue(':name', $name, PDO::PARAM_STR);    // ← この3行も自分で書く
-$stmt->bindValue(':email', $email, PDO::PARAM_STR);
-$stmt->bindValue(':content', $content, PDO::PARAM_STR);
-```
+`$status` が `false`（失敗）なら、エラー内容を表示して処理を止めます。成功したら `header('Location: index.php')` で登録画面に戻ります。
+
+{% hint style="info" %}
+`if (!$status)` と書くこともできますが、この授業では意味がはっきりする `=== false` で統一します。
 {% endhint %}
 
 ***
@@ -553,22 +554,27 @@ $stmt->bindValue(':content', $content, PDO::PARAM_STR);
 - コードはシンプルに。初学者向けで、変数名もわかりやすく
 
 【依頼】
-gs_an_tableの全件データを取得して、date・name・content・emailを<p>タグで表示するPHPファイル（select.php）を書いてください。
-htmlspecialchars や h() 関数は使わないでください（この後別途対応します）。
+gs_an_tableの全件データを取得して、date・name・content・emailを<p>タグで表示するPHPファイル（select.php）の、PHP部分（?>まで）だけを書いてください。
+- HTML部分は配布ファイルのものを使うので不要です
+- 表示用のHTMLは変数 $view に文字列として貯めてください
+- 「// 1. DB接続」「// 2. SQL作成」「// 3. 実行」「// 4. 実行後の処理」の4つのコメントで区切ってください
+- htmlspecialchars や h() 関数は使わないでください（この後別途対応します）
 ```
 {% endhint %}
 
 #### `select.php` - 1
+
+AIの出力を、配布ファイルの`select.php`の先頭（`<?php` 〜 `?>`）に貼り付けてください。下が完成形です（AIの出力と見比べてみよう）。
 
 ```php
 <?php
 
 // 1. DB接続
 try {
-    //Password....最後の引数の部分。MAMP='root',XAMPP=''
+    //Password注意。MAMP='root'　XAMPP=''
     $pdo = new PDO('mysql:dbname=gs_db_class;charset=utf8mb4;host=localhost', 'root', '');
 } catch (PDOException $e) {
-    exit('DBConnectError' . $e->getMessage());
+    exit('DBConnectError:' . $e->getMessage());
 }
 
 // 2. SQL作成
@@ -581,7 +587,7 @@ $status = $stmt->execute();
 $view = '';
 if ($status === false) {
     $error = $stmt->errorInfo();
-    exit('ErrorQuery:' . $error[2]);
+    exit('ErrorQuery:' . print_r($error, true));
 } else {
     // FETCH_ASSOC = http://php.net/manual/ja/pdostatement.fetch.php
     while ($result = $stmt->fetch(PDO::FETCH_ASSOC)) {
@@ -593,9 +599,47 @@ if ($status === false) {
 ?>
 ```
 
+{% hint style="info" %}
+**var_dumpで中身を確認してみよう**
+
+うまく表示されないときや、何が入っているか知りたいときは、`var_dump()`で中身を確認できます。確認が終わったら消してください。
+
+**① 1行分のデータ（`$result`）を見る**
+
+whileの中に1行足すと、DBから取り出した1行分のデータが表示されます。
+
+```php
+while ($result = $stmt->fetch(PDO::FETCH_ASSOC)) {
+    var_dump($result); // ← 確認用
+    $view .= '<p>';
+```
+
+```
+array(5) {
+  ["id"]=>
+  int(1)
+  ["name"]=>
+  string(15) "福島はやと"
+  ...
+```
+
+`["name"]` のように、**カラム名がキーの連想配列**になっていることがわかります。だから `$result['name']` で取り出せます。
+
+**② 最終的な`$view`を見る**
+
+`?>` の直前に1行足すと、`$view`に貯まった文字列が表示されます。
+
+```php
+var_dump($view); // ← 確認用
+?>
+```
+
+`<p>`タグはブラウザがHTMLとして解釈してしまうので、画面上ではタグが見えません。タグも含めて確認したいときは、右クリック →「ページのソースを表示」で見てみよう。
+{% endhint %}
+
 #### `select.php` - 2
 
-* フロント表示部分
+配布ファイルにすでに入っている表示部分です（書き換え不要）。`$view` が空なら「まだデータがありません」、データがあれば `$view` の中身を表示します。
 
 ```php
 <div class="data-container">
@@ -680,6 +724,8 @@ function h($str)
 ```php
 while ($result = $stmt->fetch(PDO::FETCH_ASSOC)) {
     $view .= '<p>';
+    // dateはユーザーの入力ではない（NOW()で入れた値）が、h()を付けておく
+    // 「画面に出すものは全部h()」と決めておけば、つけ忘れを防げる
     $view .= h($result['date']) . ' : ' . h($result['name']) . ' ' . h($result['content']) . ' ' . h($result['email']);
     $view .= '</p>';
 }
@@ -760,7 +806,7 @@ $stmt->bindValue(':content', $content, PDO::PARAM_STR);
 bindValueを使うと入力値は「単なるデータ」として扱われ、SQLの構造を壊せない。
 
 {% hint style="info" %}
-SQLインジェクションの詳細な仕組みは次回以降に扱います。
+SQLインジェクションでログインを突破される例は、[sqlインジェクション確認](../sql_injection.md) のページで詳しく紹介しています。興味がある人は見てみよう。
 {% endhint %}
 
 ***
@@ -821,3 +867,18 @@ SELECT * FROM gs_an_table ORDER BY date DESC LIMIT 3;
 ### ③ AIにコードレビューさせてみる
 
 自分が書いたinsert.phpをAIに渡して「このコードの改善点を教えて」と聞いてみよう。AIのレビューを読んで、採用するかどうか自分で判断してみてください。
+
+### ④ insert.phpのSQL文とbindValueを自分で書き直す
+
+insert.phpの以下の2箇所を削除して、自分で書き直してみよう。書き終わったら、フォームから登録して動くか確認してください。
+
+1. `prepare()`の中のSQL文（phpMyAdminで書いたINSERT文を思い出して）
+2. `bindValue`の3行（Day3以降も毎回出てくるパターン）
+
+```php
+// 2. SQL作成
+$stmt = $pdo->prepare('← ここを自分で書く');
+$stmt->bindValue(':name', $name, PDO::PARAM_STR);    // ← この3行も自分で書く
+$stmt->bindValue(':email', $email, PDO::PARAM_STR);
+$stmt->bindValue(':content', $content, PDO::PARAM_STR);
+```
