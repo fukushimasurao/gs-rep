@@ -421,14 +421,15 @@ $stmt = $pdo->prepare('/* INSERT文 */');
 /* bindValueを3行 */
 
 // 3. 実行
-try {
-    $stmt->execute();
-} catch (PDOException $e) {
-    exit('SQLError:' . $e->getMessage());
-}
+$status = $stmt->execute();
 
 // 4. 実行後の処理
-header('Location: index.php');
+if ($status === false) {
+    $error = $stmt->errorInfo();
+    exit('ErrorMessage:' . print_r($error, true));
+} else {
+    header('Location: index.php');
+}
 ```
 {% endhint %}
 
@@ -462,14 +463,15 @@ $stmt->bindValue(':email', $email, PDO::PARAM_STR);
 $stmt->bindValue(':content', $content, PDO::PARAM_STR);
 
 // 3. 実行
-try {
-    $stmt->execute();
-} catch (PDOException $e) {
-    exit('SQLError:' . $e->getMessage());
-}
+$status = $stmt->execute();
 
 // 4. 実行後の処理
-header('Location: index.php');
+if ($status === false) {
+    $error = $stmt->errorInfo();
+    exit('ErrorMessage:' . print_r($error, true));
+} else {
+    header('Location: index.php');
+}
 ```
 
 ### insert.phpを4ブロックで読み解く
@@ -522,25 +524,30 @@ $stmt = $pdo->prepare('INSERT INTO gs_an_table(id, name, email, content, date)
 
 #### 3. 実行
 
-`$stmt->execute()` で、準備したSQL文（`bindValue`で値を入れたもの）をDBに送って実行します。
-
-失敗した場合（NOT NULL・UNIQUE などの制約違反、SQLの書き間違い、DB接続切れなど）は例外（`PDOException`）が発生します。DB接続と同じく `try-catch` で受け止めて、エラー内容を表示して処理を止めます。
+`$stmt->execute()` で、準備したSQL文（`bindValue`で値を入れたもの）をDBに送って実行します。実行結果（成功・失敗）が `$status` に入ります。
 
 {% hint style="info" %}
-**エラーにならない＝処理された、とは限らない**
+**「成功・失敗」の意味**
 
-対象の行がない `UPDATE` / `DELETE` は「エラーではない」ので例外になりません。実際に何件処理されたかは `$stmt->rowCount()` で確認できます。
-{% endhint %}
+* **成功（`true`）**：DBがエラーなく処理を終えた。対象の行がない `UPDATE` / `DELETE` でも `true` になります
+* **失敗（`false`）**：NOT NULL・UNIQUE などの制約違反、SQLの書き間違い、DB接続切れなど
 
-{% hint style="info" %}
-**`$status === false` という書き方について**
-
-古い資料やAIの回答では `$status = $stmt->execute();` → `if ($status === false)` という書き方をよく見かけます。これはPHP 7以前の書き方です。PHP 8以降は失敗すると `false` を返す前に例外が発生するので、この授業では `try-catch` で書きます。
+実際に何件処理されたかは `$stmt->rowCount()` で確認できます。
 {% endhint %}
 
 #### 4. 実行後の処理
 
-ここまで来たら実行は成功しているので、`header('Location: index.php')` で登録画面に戻ります。
+`$status` が `false`（失敗）なら、エラー内容を表示して処理を止めます。成功したら `header('Location: index.php')` で登録画面に戻ります。
+
+{% hint style="info" %}
+`if (!$status)` と書くこともできますが、この授業では意味がはっきりする `=== false` で統一します。
+{% endhint %}
+
+{% hint style="warning" %}
+**PHP 8以降の注意**
+
+PHP 8以降は、`execute()` が失敗すると `false` を返す前に例外（`PDOException`）が発生し、その場で処理が止まります（`Fatal error: Uncaught PDOException ...` と表示されます）。そのため、この授業のコードでは `if ($status === false)` の中に入ることは基本的にありません。この `if` は保険として書いていると考えてください。
+{% endhint %}
 
 ***
 
@@ -589,19 +596,20 @@ try {
 $stmt = $pdo->prepare('SELECT * FROM gs_an_table');
 
 // 3. 実行
-try {
-    $stmt->execute();
-} catch (PDOException $e) {
-    exit('SQLError:' . $e->getMessage());
-}
+$status = $stmt->execute();
 
 // 4. 実行後の処理
 $view = '';
-// FETCH_ASSOC = http://php.net/manual/ja/pdostatement.fetch.php
-while ($result = $stmt->fetch(PDO::FETCH_ASSOC)) {
-    $view .= '<p>';
-    $view .= $result['date'] . ':' . $result['name'] . ' ' . $result['content'] . ' ' . $result['email'];
-    $view .= '</p>';
+if ($status === false) {
+    $error = $stmt->errorInfo();
+    exit('ErrorQuery:' . print_r($error, true));
+} else {
+    // FETCH_ASSOC = http://php.net/manual/ja/pdostatement.fetch.php
+    while ($result = $stmt->fetch(PDO::FETCH_ASSOC)) {
+        $view .= '<p>';
+        $view .= $result['date'] . ':' . $result['name'] . ' ' . $result['content'] . ' ' . $result['email'];
+        $view .= '</p>';
+    }
 }
 ?>
 ```
@@ -755,7 +763,7 @@ $pdo->query($sql);
 ```
 
 {% hint style="warning" %}
-`bindValue`の3行と、「3. 実行」の`try-catch`は削除してください。
+`bindValue`の3行と`$stmt->execute()`、`$status`を使った処理は削除してください。
 {% endhint %}
 
 #### Step2. `'` を入れて送信してみる
