@@ -711,7 +711,7 @@ AIに弾かれた場合は、以下を手で入力してみよう。
 
 ```php
 <?php
-//select.phpの一番上に1行追記
+//select.phpの一番上に1行
 require_once('funcs.php');
 ```
 
