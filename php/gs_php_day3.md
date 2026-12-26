@@ -88,16 +88,23 @@ http://localhost/phpmyadminを開いて、DBを用意しましょう。
 ### 登録処理までの確認（前回の復習）
 
 {% hint style="success" %}
-**【AI活用】Day2の4ブロック構造を思い出そう**
+**Day2の4ブロック構造を思い出そう**
 
-授業を始める前に、AIに一言で確認してもらいましょう。
+授業を始める前に、、、
 
-【サンプルプロンプト】
-```
-PHPでDB操作をするとき、「DB接続」「SQL作成」「実行」「実行後の処理」の
-4ブロックで書くと教わりました。それぞれのブロックが何をするものか、
-1行ずつで簡潔に説明してください。
-```
+PHPでDB操作をするとき、4ブロックで書くとお伝えしました。
+どんな項目だったか思い出してみましょう。
+
+<details>
+
+<summary>答え</summary>
+
+1. DB接続
+2. SQL作成
+3. 実行
+4. 実行後の処理
+
+</details>
 {% endhint %}
 
 ### `index.php`の中身確認
@@ -114,15 +121,17 @@ PHPでDB操作をするとき、「DB接続」「SQL作成」「実行」「実�
 
 * `$db_name`の内容が問題ないか確認しましょう。
 * insert処理部分が`*******`になっているので修正しましょう。
+  * `gs_an_table`に、POSTで受け取った内容を挿入してください。
 
 <details>
 
 <summary>答え</summary>
 
 ```php
-// idは抜かしても問題ない(自動連番 / default値があれば自動挿入される)ので省略します。
-$stmt = $pdo->prepare('INSERT INTO gs_an_table(name, email, age, content, indate)
-                        VALUES(:name, :email, :age, :content, sysdate())');
+// idはAUTO_INCREMENTなので、NULLを渡すと自動で連番が入ります（Day2と同じ）。
+// idごと省略して書いてもOKです。
+$stmt = $pdo->prepare('INSERT INTO gs_an_table(id, name, email, age, content, indate)
+                        VALUES(NULL, :name, :email, :age, :content, now())');
 
 $stmt->bindValue(':name', $name, PDO::PARAM_STR);
 $stmt->bindValue(':email', $email, PDO::PARAM_STR);
@@ -446,7 +455,7 @@ try {
 //３．データ登録SQL作成
 
 // UPDATE文にする
-$stmt = $pdo->prepare( 'UPDATE gs_an_table SET name = :name, email = :email, age = :age, content = :content, indate = sysdate() WHERE id = :id;' );
+$stmt = $pdo->prepare( 'UPDATE gs_an_table SET name = :name, email = :email, age = :age, content = :content, indate = now() WHERE id = :id;' );
 
 $stmt->bindValue(':name', $name, PDO::PARAM_STR);/// 文字の場合 PDO::PARAM_STR
 $stmt->bindValue(':email', $email, PDO::PARAM_STR);// 文字の場合 PDO::PARAM_STR
@@ -753,8 +762,8 @@ try {
 }
 
 // 3．データ登録SQL作成
-$stmt = $pdo->prepare('INSERT INTO gs_an_table(name, email, age, content, indate)
-                        VALUES(:name, :email, :age, :content, sysdate())');
+$stmt = $pdo->prepare('INSERT INTO gs_an_table(id, name, email, age, content, indate)
+                        VALUES(NULL, :name, :email, :age, :content, now())');
 $stmt->bindValue(':name', $name, PDO::PARAM_STR);
 $stmt->bindValue(':email', $email, PDO::PARAM_STR);
 $stmt->bindValue(':age', $age, PDO::PARAM_INT);
@@ -829,7 +838,7 @@ try {
 }
 
 //３．データ登録SQL作成
-$stmt = $pdo->prepare( 'UPDATE gs_an_table SET name = :name, email = :email, age = :age, content = :content, indate = sysdate() WHERE id = :id;' );
+$stmt = $pdo->prepare( 'UPDATE gs_an_table SET name = :name, email = :email, age = :age, content = :content, indate = now() WHERE id = :id;' );
 $stmt->bindValue(':name', $name, PDO::PARAM_STR);
 $stmt->bindValue(':email', $email, PDO::PARAM_STR);
 $stmt->bindValue(':age', $age, PDO::PARAM_INT);
