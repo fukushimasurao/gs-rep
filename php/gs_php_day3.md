@@ -53,6 +53,7 @@ AI に質問する前に、毎回以下をチャットに貼り付けてくだ�
 - カラム: id(PK,AI), name(varchar64), email(varchar128), age(int), content(text), indate(datetime)
 - コードはシンプルに。初学者向けで、変数名もわかりやすく
 - mysql_*関数やmysqliは使わず、必ずPDO＋プレースホルダで書いてください
+- SQLの実行（execute）は try-catch で囲み、失敗したら PDOException のメッセージを表示して止めてください
 - DB接続などの共通処理は、すでにfuncs.phpにまとめる方針で進めています
 ```
 
@@ -195,7 +196,7 @@ flowchart LR
 ```php
 //GETデータ送信リンク作成
 // <a>で囲う。
-$view .= '<div class="data-raw">';
+$view .= '<div class="data-row">';
 $view .= '<a href="detail.php?id=' . $result['id'] . '">';
 $view .= "{$result['indate']} : {$result['name']}"; // 文字列は、ダブルクオーテーション利用すると変数展開可能
 $view .= '</a>';
@@ -276,15 +277,14 @@ $stmt = $pdo->prepare(/* SELECT文 */);
 /* bindValueを1行 */
 
 // 3. 実行
-$status = $stmt->execute();
+try {
+    $stmt->execute();
+} catch (PDOException $e) {
+    exit('SQLError:' . $e->getMessage());
+}
 
 // 4. 実行後の処理
-$result = '';
-if ($status === false) {
-    exit('SQLError:' . print_r($stmt->errorInfo(), true));
-} else {
-    $result = /* 1件だけ取得するfetchの書き方 */;
-}
+$result = /* 1件だけ連想配列で取得するfetchの書き方 */;
 ?>
 ```
 {% endhint %}
@@ -313,17 +313,15 @@ try {
 // WHERE id=:idを利用して、１つだけ情報を取得してください。
 $stmt = $pdo->prepare('SELECT * FROM gs_an_table WHERE id=:id;');
 $stmt->bindValue(':id',$id,PDO::PARAM_INT);
-$status = $stmt->execute();
+try {
+    $stmt->execute();
+} catch (PDOException $e) {
+    //*** function化する！******\
+    exit('SQLError:' . $e->getMessage());
+}
 
 //4．データ表示
-$result = '';
-if ($status === false) {
-    //*** function化する！******\
-    $error = $stmt->errorInfo();
-    exit('SQLError:' . print_r($error, true));
-} else {
-    $result = $stmt->fetch();
-}
+$result = $stmt->fetch(PDO::FETCH_ASSOC);
 ?>
 ```
 
@@ -347,7 +345,7 @@ echo '</pre>';
 exit();
 ```
 
-`$stmt->fetch()`は連想配列（`PDO::FETCH_ASSOC`が既定）で返るので、`$result['name']`や`$result['email']`のようにキー名でアクセスできることを確認してください。
+`$stmt->fetch(PDO::FETCH_ASSOC)`は連想配列で返るので、`$result['name']`や`$result['email']`のようにキー名でアクセスできることを確認してください。
 
 確認できたら、上記の`var_dump`と`exit()`は削除してください（残したままだとこの後のHTML表示に進めません）。
 
@@ -418,6 +416,7 @@ detail.phpのフォームから送られてくるname, email, age, content, id �
 POSTで受け取り、idを条件にUPDATEするupdate.phpを書いてください。
 「1.DB接続」「2.SQL作成」「3.実行」「4.実行後の処理」の4ブロックのコメントを
 入れてください。更新後はselect.phpにリダイレクトしてください。
+SQLの実行（execute）は try-catch で囲み、失敗したら PDOException のメッセージを表示して止めてください
 ```
 
 生成されたコードと、下の完成形コードを見比べて「同じ構造になっているか」を確認しましょう。
@@ -454,18 +453,17 @@ $stmt->bindValue(':email', $email, PDO::PARAM_STR);// 文字の場合 PDO::PARAM
 $stmt->bindValue(':age', $age, PDO::PARAM_INT);// 数値の場合 PDO::PARAM_INT
 $stmt->bindValue(':content', $content, PDO::PARAM_STR);// 文字の場合 PDO::PARAM_STR
 $stmt->bindValue(':id', $id, PDO::PARAM_INT);// 数値の場合 PDO::PARAM_INT
-$status = $stmt->execute(); //実行
+try {
+    $stmt->execute();
+} catch (PDOException $e) {
+    //*** function化する！******\
+    exit('SQLError:' . $e->getMessage());
+}
 
 //４．データ登録処理後
-if ($status === false) {
-    //*** function化する！******\
-    $error = $stmt->errorInfo();
-    exit('SQLError:' . print_r($error, true));
-} else {
-    //*** function化する！*****************
-    header('Location: select.php');
-    exit();
-}
+//*** function化する！*****************
+header('Location: select.php');
+exit();
 ```
 
 {% hint style="info" %}
@@ -494,7 +492,7 @@ WHERE句で指定しないと、全部消えるので、超注意
 
 ```php
 //POSTデータ送信フォーム作成
-$view .= '<div class="data-raw">';
+$view .= '<div class="data-row">';
 $view .= '<a href="detail.php?id=' . $result['id'] . '">';
 $view .= $result["indate"] . "：" . $result["name"];
 $view .= '</a>';
@@ -527,6 +525,7 @@ select.phpのフォームからPOSTで送られてくるidを受け取り、
 そのidのレコードをDELETEするdelete.phpを書いてください。
 update.phpと同じ4ブロック構造のコメントを入れてください。
 削除後はselect.phpにリダイレクトしてください。
+SQLの実行（execute）は try-catch で囲み、失敗したら PDOException のメッセージを表示して止めてください
 ```
 {% endhint %}
 
@@ -552,19 +551,17 @@ try {
 //3.削除SQLを作成
 $stmt = $pdo->prepare('DELETE FROM gs_an_table WHERE id = :id');
 $stmt->bindValue(':id', $id, PDO::PARAM_INT);
-$status = $stmt->execute(); //実行
-
+try {
+    $stmt->execute();
+} catch (PDOException $e) {
+    //*** function化する！******\
+    exit('SQLError:' . $e->getMessage());
+}
 
 //４．データ登録処理後
-if ($status === false) {
-    //*** function化する！******\
-    $error = $stmt->errorInfo();
-    exit('SQLError:' . print_r($error, true));
-} else {
-    //*** function化する！*****************
-    header('Location: select.php');
-    exit();
-}
+//*** function化する！*****************
+header('Location: select.php');
+exit();
 
 ```
 
@@ -606,7 +603,7 @@ AIの回答を確認したら、以下を開いて答え合わせをしてみま
 Day2ではSQLインジェクションという「悪意ある人からの攻撃」を体感しました。今回は、**自分のミスだけで全データを壊せてしまう**危険を体感します。
 
 {% hint style="danger" %}
-これから行う操作は、必ず練習用DB（`gs_db_class3`）でのみ行ってください。事前にphp3\_sql.sqlをもう一度インポートし直せる状態にしておいてください。
+これから行う操作は、必ず練習用DB（`gs_db_class3`）でのみ行ってください。終わったあとはデータを元に戻します（手順はStep5）。授業の最初にインポートしたSQLファイルをもう一度使うので、消さずに残しておいてください。
 {% endhint %}
 
 #### Step1. 危険なコードを試してみる
@@ -677,9 +674,24 @@ PHPの授業で、UPDATE/DELETE文のWHERE句を忘れると何が起きるか�
 
 まとめたメッセージを授業用のSlackチャンネルに投稿してください。投稿し終わったら、他の受講生の投稿にも目を通してみましょう。同じ質問でも、AIの回答やまとめ方に違いがあるはずです。
 
-#### Step5. update.php / delete.phpを元に戻す
+#### Step5. コードとデータを元に戻す
 
-体感が終わったら、必ず正しいWHERE句付きのコードに戻してください。
+**1. コードを戻す**
+
+`update.php` / `delete.php`を、必ず正しいWHERE句付きのコードに戻してください。
+
+**2. データを戻す**
+
+コードを直しても、書き換わった（消えた）データは元に戻りません。phpMyAdminでテーブルを作り直します。
+
+1. 左側のメニューから`gs_db_class3`をクリック
+2. `gs_an_table`の行にある「削除」をクリックして、テーブルごと削除する
+3. `gs_db_class3`を選択した状態で「インポート」タブを開き、授業の最初に使ったSQLファイルをもう一度インポートする
+4. `select.php`を開いて、データが元に戻っているか確認する
+
+{% hint style="info" %}
+テーブルを残したままインポートすると、「テーブルが既に存在します」というエラーになります。必ず先に`gs_an_table`を削除してください。
+{% endhint %}
 
 ---
 
@@ -747,16 +759,15 @@ $stmt->bindValue(':name', $name, PDO::PARAM_STR);
 $stmt->bindValue(':email', $email, PDO::PARAM_STR);
 $stmt->bindValue(':age', $age, PDO::PARAM_INT);
 $stmt->bindValue(':content', $content, PDO::PARAM_STR);
-$status = $stmt->execute();
+try {
+    $stmt->execute();
+} catch (PDOException $e) {
+    exit('SQLError:' . $e->getMessage());
+}
 
 // 4. 実行後の処理
-if ($status === false) {
-    $error = $stmt->errorInfo();
-    exit('SQLError:' . print_r($error, true));
-} else {
-    header('Location: select.php');
-    exit();
-}
+header('Location: select.php');
+exit();
 ```
 
 </details>
@@ -782,16 +793,14 @@ try {
 //3．データ登録SQL作成
 $stmt = $pdo->prepare('SELECT * FROM gs_an_table WHERE id=:id;');
 $stmt->bindValue(':id',$id,PDO::PARAM_INT);
-$status = $stmt->execute();
+try {
+    $stmt->execute();
+} catch (PDOException $e) {
+    exit('SQLError:' . $e->getMessage());
+}
 
 //4．データ表示
-$result = '';
-if ($status === false) {
-    $error = $stmt->errorInfo();
-    exit('SQLError:' . print_r($error, true));
-} else {
-    $result = $stmt->fetch();
-}
+$result = $stmt->fetch(PDO::FETCH_ASSOC);
 ```
 
 </details>
@@ -826,16 +835,15 @@ $stmt->bindValue(':email', $email, PDO::PARAM_STR);
 $stmt->bindValue(':age', $age, PDO::PARAM_INT);
 $stmt->bindValue(':content', $content, PDO::PARAM_STR);
 $stmt->bindValue(':id', $id, PDO::PARAM_INT);
-$status = $stmt->execute();
+try {
+    $stmt->execute();
+} catch (PDOException $e) {
+    exit('SQLError:' . $e->getMessage());
+}
 
 //４．データ登録処理後
-if ($status === false) {
-    $error = $stmt->errorInfo();
-    exit('SQLError:' . print_r($error, true));
-} else {
-    header('Location: select.php');
-    exit();
-}
+header('Location: select.php');
+exit();
 ```
 
 </details>
@@ -862,16 +870,15 @@ try {
 //3.削除SQLを作成
 $stmt = $pdo->prepare('DELETE FROM gs_an_table WHERE id = :id');
 $stmt->bindValue(':id', $id, PDO::PARAM_INT);
-$status = $stmt->execute();
+try {
+    $stmt->execute();
+} catch (PDOException $e) {
+    exit('SQLError:' . $e->getMessage());
+}
 
 //４．データ登録処理後
-if ($status === false) {
-    $error = $stmt->errorInfo();
-    exit('SQLError:' . print_r($error, true));
-} else {
-    header('Location: select.php');
-    exit();
-}
+header('Location: select.php');
+exit();
 ```
 
 </details>
@@ -963,11 +970,13 @@ function redirect($file_name)
 1. 利用箇所で、関数を呼び出す。
 
 ```php
-if ($status === false) {
+try {
+    $stmt->execute();
+} catch (PDOException $e) {
     sql_error($stmt);
-} else {
-    redirect('index.php');
 }
+
+redirect('index.php');
 ```
 
 1. すでに`funcs.php`の中に、`h()`関数が用意されています。
