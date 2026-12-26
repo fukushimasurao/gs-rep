@@ -335,7 +335,7 @@ $result = $stmt->fetch(PDO::FETCH_ASSOC);
 ```
 
 {% hint style="success" %}
-**【自分で書こう】**
+**【時間があれば、、、】**
 
 コピペして動作確認したら、以下の2箇所を削除して自分で書いてみよう。
 
@@ -472,7 +472,6 @@ try {
 //４．データ登録処理後
 //*** function化する！*****************
 header('Location: select.php');
-exit();
 ```
 
 {% hint style="info" %}
@@ -570,7 +569,6 @@ try {
 //４．データ登録処理後
 //*** function化する！*****************
 header('Location: select.php');
-exit();
 
 ```
 
@@ -776,7 +774,6 @@ try {
 
 // 4. 実行後の処理
 header('Location: select.php');
-exit();
 ```
 
 </details>
@@ -852,7 +849,6 @@ try {
 
 //４．データ登録処理後
 header('Location: select.php');
-exit();
 ```
 
 </details>
@@ -887,7 +883,6 @@ try {
 
 //４．データ登録処理後
 header('Location: select.php');
-exit();
 ```
 
 </details>
@@ -972,7 +967,7 @@ function sql_error($stmt)
 function redirect($file_name)
 {
     header('Location: ' . $file_name );
-    exit();
+    exit(); // 途中で呼ばれても、下の処理に進まないように止める
 }
 ```
 
