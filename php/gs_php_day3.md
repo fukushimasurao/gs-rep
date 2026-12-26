@@ -980,7 +980,7 @@ try {
     sql_error($stmt);
 }
 
-redirect('index.php');
+redirect('select.php');
 ```
 
 1. すでに`funcs.php`の中に、`h()`関数が用意されています。
